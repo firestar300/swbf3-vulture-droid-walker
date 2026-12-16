@@ -1,0 +1,74 @@
+name: Release
+
+# Push a tag such as v1.0.0 (it must match "version" in mod/mod.json) to build the mod zip and publish a GitHub release.
+# It can also be run by hand from the Actions tab: it then only builds the zip and keeps it as a workflow artifact.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read and check mod.json
+        id: meta
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys
+          m = json.load(open("mod/mod.json", encoding="utf-8"))
+          for key in ("id", "name", "version", "author", "description"):
+              if not m.get(key):
+                  sys.exit(f"mod.json: '{key}' is missing")
+          if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", m["id"]):
+              sys.exit("mod.json: id must be lower case with dashes")
+          ref = os.environ.get("GITHUB_REF", "")
+          if ref.startswith("refs/tags/v") and ref[len("refs/tags/v"):] != m["version"]:
+              sys.exit(f"tag {ref} does not match mod.json version {m['version']}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"id={m['id']}\nversion={m['version']}\nname={m['name']}\n")
+          PY
+
+      - name: Check the mod files
+        run: |
+          # The game's mod manager refuses a zip that holds programs or scripts.
+          bad=$(find mod -type f \( -iname '*.exe' -o -iname '*.dll' -o -iname '*.bat' -o -iname '*.cmd' -o -iname '*.ps1' \
+                -o -iname '*.js' -o -iname '*.vbs' -o -iname '*.msi' -o -iname '*.lnk' -o -iname '*.reg' \) )
+          if [ -n "$bad" ]; then echo "Not allowed in a mod: $bad"; exit 1; fi
+          test -f mod/assets/bf/omv_v10/vulture_walk.omv
+          test -f mod/assets/bf/embed_wi_v4/data/bf/templates.war
+          count=$(find mod/assets/bf/anim_wi_v21 -name anim.war | wc -l)
+          echo "animation clips: $count"
+          test "$count" -eq 121
+
+      - name: Build the zip
+        id: zip
+        run: |
+          name="${{ steps.meta.outputs.id }}-${{ steps.meta.outputs.version }}"
+          mkdir -p dist
+          (cd mod && zip -r -X -q "../dist/$name.zip" mod.json assets)
+          (cd dist && sha256sum "$name.zip" > "$name.zip.sha256" && cat "$name.zip.sha256")
+          cp images/1.jpg "dist/$name-1.jpg"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.zip.outputs.name }}
+          path: dist/*
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(python3 tools/release_notes.py "${{ steps.meta.outputs.version }}")
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "${{ steps.meta.outputs.name }} ${{ steps.meta.outputs.version }}" \
+            --notes "$notes"
