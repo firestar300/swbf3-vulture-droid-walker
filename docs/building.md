@@ -36,5 +36,5 @@ Other tools: `omvasm.py` (game script assembler used by `build_script.py`), `omv
 disassembler), `ctxfuncs.pkl` (the game's script functions), `animfmt.py` / `animwrite.py` (animation format),
 `vclips.py` (list of walk-mode clips), `obfmt.py` (model format reader).
 
-The script prints short trace lines to `log.txt` (they look like `Could not find string with enum V75 ...`): they are
+The script prints short trace lines to `log.txt` (they look like `Could not find string with enum V110 ...`): they are
 the script's debug output and harmless.

@@ -23,9 +23,34 @@ def add_rules(base, rules):
 add_rules('playerInputMapper_PS3_and_360_base', [   # same again under new names and with no condition
     ('vultureFwd', [('source', 'leftStickY'), ('filter', 'kControlMapperFilter_isFloatOverValue 0.3'), ('blockKey', 'FALSE')]),
     ('vultureAny', [('source', 'leftStickY'), ('filter', 'kControlMapperFilter_isFloatOverValueABS 0.3'), ('blockKey', 'FALSE')])])
+# 1.1.0: keyboard and mouse. The PC mapper (playerInputMapper_pc) is used while the keyboard / mouse is in use; its rules carry
+# the SAME names as the pad rules, so the script reads one name for both. No condition, as the pad rules (blockKey FALSE: on foot
+# W / A / S / D and the mouse still move and turn the soldier).
+MT, MF = 0.3, 2.0          # mouse thresholds (mouseMoveX / Y per frame; a mouse at rest reports up to about 0.02, so 0.3 ignores it)
+FB = [('positiveKey', 'W'), ('negativeKey', 'S')]; LR = [('positiveKey', 'D'), ('negativeKey', 'A')]
+def r(fields, flt=None):
+    return fields + ([('filter', 'kControlMapperFilter_' + flt)] if flt else []) + [('blockKey', 'FALSE')]
 add_rules('playerInputMapper_pc', [
-    ('vultureFwd', [('key', 'W'), ('condition', 'hovering'), ('blockKey', 'FALSE')]),
-    ('vultureBack', [('key', 'S'), ('condition', 'hovering'), ('blockKey', 'FALSE')])])
+    # test 92: the game's keyboard hover rules (vehicleAccelerate-2 W, vehicleBrake-2 S, vehicleSteerUD-2 W / S) take the ship off:
+    # key rules ignore allowInput and cannot be blocked (main.dol 0x8030941c: keys are read raw, no blockKey check). The walk-mode
+    # script therefore switches the mapper condition 'hovering' off (SetMapperRule), which silences every hover rule. Exit (E) is then
+    # given back by this rule under our own walk-mode condition viewingIonBeam (the ship reads vehicleExit in every state).
+    ('vehicleExit-4', [('key', 'E'), ('condition', 'viewingIonBeam'), ('filter', 'kControlMapperFilter_newPress'), ('blockKey', 'FALSE')]),
+    ('vultureFwd', r([('key', 'W')])),
+    ('vultureBack', r([('key', 'S')])),
+    ('vultureAny', r(FB, 'isFloatOverValueABS 0.3')),
+    ('vultureRight', r(LR, 'isFloatOverValue 0.3')),
+    ('vultureSide', r(LR, 'isFloatOverValueABS 0.3')),
+    ('vultureTurnR', r([('source', 'mouseMoveX')], 'isFloatOverValue %g' % MT)),
+    ('vultureTurnAny', r([('source', 'mouseMoveX')], 'isFloatOverValueABS %g' % MT)),
+    ('vultureTurnFast', r([('source', 'mouseMoveX')], 'isFloatOverValueABS %g' % MF)),
+    ('vultureLookU', r([('source', 'mouseMoveY')], 'isFloatOverValue %g' % MT)),
+    ('vultureLookAny', r([('source', 'mouseMoveY')], 'isFloatOverValueABS %g' % MT)),
+    ('vultureLookFast', r([('source', 'mouseMoveY')], 'isFloatOverValueABS %g' % MF)),
+    ('vultureShAny', r([('source', 'mouseButtonLeft')])),                       # fire in walk mode (pad: R2)
+    ('vultureCross', r([('key', ' ')])),                                       # take off / land into walk mode (pad: Cross)
+    ('vultureTri', r([('key', 'E'), ('condition', 'vehflying')])),             # landing in flight (pad: Triangle)
+    ('vehicleLand-3', [('key', ' '), ('condition', 'vehflying'), ('filter', 'kControlMapperFilter_newPress'), ('blockKey', 'FALSE')])])
 add_rules('playerInputMapper_PS3_and_360_base', [   # side steps: the left stick's other axis, signed (no condition, as vultureFwd)
     ('vultureRight', [('source', 'leftStickX'), ('filter', 'kControlMapperFilter_isFloatOverValue 0.3'), ('blockKey', 'FALSE')]),
     ('vultureSide', [('source', 'leftStickX'), ('filter', 'kControlMapperFilter_isFloatOverValueABS 0.3'), ('blockKey', 'FALSE')])])
@@ -44,6 +69,8 @@ add_rules('playerInputMapper_PS3_and_360_base', [   # test 54: probes on R2, to 
     ('vultureShAny', [('source', 'triggerR'), ('filter', 'kControlMapperFilter_isFloatOverValueABS 0.5'), ('blockKey', 'FALSE')]),
     ('vultureShHov', [('source', 'triggerR'), ('condition', 'hovering'), ('filter', 'kControlMapperFilter_isFloatOverValueABS 0.5'), ('blockKey', 'FALSE')]),
     ('vultureShFly', [('source', 'triggerR'), ('condition', 'vehflying'), ('filter', 'kControlMapperFilter_isFloatOverValueABS 0.5'), ('blockKey', 'FALSE')])])
+add_rules('playerInputMapper_PS3_and_360_base', [   # test 92: Triangle exit in walk mode ('hovering' is switched off there, see above)
+    ('vehicleExit-4', [('source', 'faceTriangle'), ('condition', 'viewingIonBeam'), ('filter', 'kControlMapperFilter_newPress'), ('blockKey', 'FALSE')])])
 add_rules('playerInputMapper_PS3_and_360_base', [   # test 48: Cross in flight = the game's own landing (Triangle = vehicleLand + vehicleExit; Cross = vehicleLand alone)
     ('vehicleLand-2', [('source', 'faceCross'), ('condition', 'vehflying'), ('filter', 'kControlMapperFilter_newPress'), ('blockKey', 'FALSE')])])
 # test 57: our own projectile for the scripted shot in walk mode: the game's rocket prop with the conquest laser model

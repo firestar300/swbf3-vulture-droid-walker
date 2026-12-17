@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- Keyboard and mouse: walk mode now works with the port's PC controls. W / S walk, A / D side-step, the mouse turns and
+  aims, left click fires, Space takes off (and lands back into walk mode in flight), E gets out.
+- Walk mode switches the game's hover and flight controls off (they lifted the droid off on the keyboard) and gives them
+  back at take-off.
+- A mouse at rest no longer turns or tilts the droid.
+- The soldier's movement and mouse aim are no longer left switched off after getting out of the droid.
+
 ## 1.0.0
 
 First release. Merges the earlier "Vulture Droid" (wings) and "walk mode" test mods into one mod.

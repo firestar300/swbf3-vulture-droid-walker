@@ -6,10 +6,10 @@ walk on its four wing-legs, fight on the ground and take off whenever you want.
 ![Vulture droid standing in a hangar](images/1.jpg)
 
 - **Walk mode**: climb into a Vulture droid and it stays planted on the ground. Walk, side-step, turn on the spot and aim
-  with the sticks; the legs stay on the ground and follow the terrain.
-- **Blasters on foot**: R2 fires the droid's cannons in walk mode.
-- **Take off and land at will**: Cross takes off (the wings unfold into flight position at once); Cross again near the
-  ground lands straight back into walk mode, without leaving the cockpit.
+  with the sticks, or with W / A / S / D and the mouse; the legs stay on the ground and follow the terrain.
+- **Blasters on foot**: R2 (or left click) fires the droid's cannons in walk mode.
+- **Take off and land at will**: Cross / Space takes off (the wings unfold into flight position at once); Cross / Space
+  again near the ground lands straight back into walk mode, without leaving the cockpit.
 - **Film-accurate stance**: parked droids stand with their wing blades crossed, and the wings level out as soon as the
   droid leaves the ground, for AI pilots too.
 
@@ -24,7 +24,7 @@ in [docs/installation.md](docs/installation.md).
 | Page | What is in it |
 |---|---|
 | [Installation](docs/installation.md) | Installing, switching off, updating, removing |
-| [Controls](docs/controls.md) | Every button in walk mode and in flight |
+| [Controls](docs/controls.md) | Every button and key in walk mode and in flight |
 | [How it works](docs/how-it-works.md) | Which game files the mod changes and why |
 | [Building](docs/building.md) | Rebuilding the mod files from the game data with the tools in `tools/` |
 | [Releasing](docs/releasing.md) | Publishing a new version with the release workflow |

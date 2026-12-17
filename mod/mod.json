@@ -1,8 +1,8 @@
 {
   "id": "vulture-droid-walker",
   "name": "Vulture Droid Walker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Mitori",
-  "description": "Brings the CIS Vulture droid to life on the ground. Climb in and it stays planted on its four wing-legs in walk mode: walk forward and back with the left stick, side-step, turn on the spot and aim with the right stick, and fire its blaster cannons with R2, while the legs stay on the ground and follow the terrain. Press Cross to take off: the wings unfold into flight position right away and it flies as usual. Press Cross again near the ground to land straight back into walk mode without leaving the cockpit. Parked droids now stand with their wing blades crossed like in the films, and the wings level out as soon as the droid leaves the ground, for AI pilots too.",
+  "description": "Brings the CIS Vulture droid to life on the ground. Climb in and it stays planted on its four wing-legs in walk mode: walk forward and back, side-step, turn on the spot, aim and fire its blaster cannons, with a pad or with keyboard and mouse (W / A / S / D, mouse, left click), while the legs stay on the ground and follow the terrain. Press Cross (Space) to take off: the wings unfold into flight position right away and it flies as usual. Press it again near the ground to land straight back into walk mode without leaving the cockpit. Parked droids now stand with their wing blades crossed like in the films, and the wings level out as soon as the droid leaves the ground, for AI pilots too.",
   "min_game_version": "0.6.1"
 }
